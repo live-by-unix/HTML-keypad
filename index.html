@@ -1,0 +1,1492 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" id="themeColor">
+<meta name="description" content="A beautifully designed interactive phone keypad and simulated calling experience.">
+<meta name="application-name" content="Phone">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Phone">
+
+<title>Phone</title>
+
+<link rel="icon" id="favicon" type="image/svg+xml">
+<link rel="manifest" id="manifest">
+
+<style>
+:root {
+  color-scheme: light;
+  --outer:#e5e5ea;
+  --phone:#fff;
+  --text:#000;
+  --secondary:#8e8e93;
+  --button:#e5e5ea;
+  --button-active:#c7c7cc;
+  --button-text:#000;
+  --sub:#3a3a3c;
+  --green:#34c759;
+  --green-active:#28a745;
+  --red:#ff3b30;
+  --red-active:#d63026;
+  --accent:#007aff;
+  --border:rgba(0,0,0,.12);
+  --shadow:0 24px 60px rgba(0,0,0,.16);
+  --modal:rgba(242,242,247,.97);
+  --card:#fff;
+}
+
+[data-theme="dark"] {
+  color-scheme:dark;
+  --outer:#000;
+  --phone:#000;
+  --text:#fff;
+  --secondary:#8e8e93;
+  --button:#2c2c2e;
+  --button-active:#545458;
+  --button-text:#fff;
+  --sub:#aeaeb2;
+  --green:#30d158;
+  --green-active:#24a844;
+  --red:#ff453a;
+  --red-active:#d9382e;
+  --accent:#0a84ff;
+  --border:rgba(255,255,255,.14);
+  --shadow:0 24px 60px rgba(0,0,0,.7);
+  --modal:rgba(28,28,30,.97);
+  --card:#2c2c2e;
+}
+
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",
+    "SF Pro Text","Helvetica Neue",Arial,sans-serif;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  background:var(--outer);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  transition:background .25s;
+}
+
+button,input {
+  font:inherit;
+}
+
+button {
+  touch-action:manipulation;
+}
+
+.phone-frame {
+  position:relative;
+  width:100%;
+  max-width:390px;
+  height:812px;
+  max-height:95dvh;
+  background:var(--phone);
+  border-radius:46px;
+  box-shadow:var(--shadow),inset 0 0 0 1px var(--border);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  transition:background .25s;
+}
+
+.top-bar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 24px 6px;
+  z-index:10;
+}
+
+.status-time {
+  font-size:14px;
+  font-weight:650;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+
+.keypad-view {
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:10px 28px 65px;
+}
+
+.display-area {
+  flex:1;
+  min-height:100px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:8px 6px;
+  text-align:center;
+}
+
+.number-display {
+  width:100%;
+  min-height:44px;
+  color:var(--text);
+  font-size:36px;
+  font-weight:400;
+  letter-spacing:.5px;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;
+}
+
+.contact-match {
+  min-height:20px;
+  margin-top:6px;
+  font-size:15px;
+  font-weight:500;
+  color:var(--accent);
+}
+
+.keypad-grid,
+.action-row {
+  width:100%;
+  max-width:296px;
+  margin-left:auto;
+  margin-right:auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px 22px;
+  justify-items:center;
+}
+
+.key-btn {
+  width:78px;
+  height:78px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:var(--button);
+  color:var(--button-text);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  transition:background .08s,transform .06s;
+}
+
+.key-btn:active,
+.key-btn.pressed {
+  background:var(--button-active);
+  transform:scale(.96);
+}
+
+.key-digit {
+  font-size:33px;
+  font-weight:400;
+  line-height:1;
+  margin-top:-2px;
+}
+
+.key-digit.star {font-size:38px;margin-top:6px}
+.key-digit.pound {font-size:30px}
+
+.key-letters {
+  height:12px;
+  margin-top:3px;
+  color:var(--sub);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.8px;
+}
+
+.key-letters.plus {
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:0;
+  margin-top:1px;
+}
+
+.action-row {
+  align-items:center;
+  margin-top:18px;
+}
+
+.call-btn {
+  grid-column:2;
+  width:78px;
+  height:78px;
+  border:0;
+  border-radius:50%;
+  background:var(--green);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  transition:transform .1s,background .1s;
+}
+
+.call-btn:active {
+  background:var(--green-active);
+  transform:scale(.95);
+}
+
+.backspace-btn {
+  grid-column:3;
+  width:54px;
+  height:54px;
+  border:0;
+  background:transparent;
+  color:var(--secondary);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  cursor:pointer;
+}
+
+.backspace-btn.visible {
+  opacity:1;
+  pointer-events:auto;
+}
+
+.backspace-btn:active {transform:scale(.9);color:var(--text)}
+
+.theme-toggle {
+  position:absolute;
+  bottom:17px;
+  left:19px;
+  z-index:20;
+  height:34px;
+  padding:0 11px;
+  border:0;
+  border-radius:20px;
+  background:var(--button);
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .2s,transform .1s;
+}
+
+.theme-toggle:active {transform:scale(.96)}
+
+.theme-toggle svg {
+  width:16px;
+  height:16px;
+}
+
+.custom-asterisk-btn {
+  position:absolute;
+  bottom:17px;
+  right:19px;
+  width:30px;
+  height:30px;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:var(--secondary);
+  font-size:19px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.custom-asterisk-btn:hover {background:var(--button)}
+
+.call-screen {
+  position:absolute;
+  inset:0;
+  z-index:30;
+  padding:64px 32px 46px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  color:white;
+  background:linear-gradient(160deg,#171719,#29292d 50%,#111113);
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(16px);
+  transition:opacity .25s,transform .25s;
+}
+
+[data-theme="dark"] .call-screen {
+  background:linear-gradient(160deg,#080809,#1c1c20 55%,#09090b);
+}
+
+.call-screen.active {
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0);
+}
+
+.caller-info {
+  text-align:center;
+  margin-top:12px;
+}
+
+.caller-name {
+  font-size:32px;
+  font-weight:500;
+  letter-spacing:-.3px;
+  margin-bottom:6px;
+  overflow-wrap:anywhere;
+}
+
+.caller-sub {
+  color:rgba(255,255,255,.65);
+  font-size:16px;
+  margin-bottom:8px;
+}
+
+.call-status {
+  color:rgba(255,255,255,.8);
+  font-size:16px;
+  font-variant-numeric:tabular-nums;
+}
+
+.call-controls {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px 20px;
+  justify-items:center;
+  width:100%;
+  max-width:296px;
+  margin:0 auto;
+}
+
+.control-item {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+
+.control-circle {
+  width:72px;
+  height:72px;
+  border:0;
+  border-radius:50%;
+  background:rgba(255,255,255,.14);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  backdrop-filter:blur(12px);
+  transition:background .15s,color .15s,transform .1s;
+}
+
+.control-circle.active {
+  background:white;
+  color:#1c1c1e;
+}
+
+.control-circle:active {transform:scale(.95)}
+
+.control-label {
+  font-size:12px;
+  color:rgba(255,255,255,.85);
+}
+
+.end-call-wrap {
+  display:flex;
+  justify-content:center;
+  margin-bottom:8px;
+}
+
+.end-call-btn {
+  width:76px;
+  height:76px;
+  border:0;
+  border-radius:50%;
+  background:var(--red);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.end-call-btn:active {
+  background:var(--red-active);
+  transform:scale(.95);
+}
+
+.modal-overlay {
+  position:absolute;
+  inset:0;
+  z-index:40;
+  padding:24px 20px;
+  display:flex;
+  flex-direction:column;
+  background:var(--modal);
+  backdrop-filter:blur(14px);
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(20px);
+  transition:opacity .2s,transform .2s;
+}
+
+.modal-overlay.open {
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0);
+}
+
+.modal-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:16px;
+}
+
+.modal-title {
+  color:var(--text);
+  font-size:18px;
+  font-weight:700;
+}
+
+.modal-close {
+  border:0;
+  background:transparent;
+  color:var(--accent);
+  font-weight:600;
+  cursor:pointer;
+  padding:6px 8px;
+}
+
+.contact-form {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:12px;
+  margin-bottom:16px;
+  border-radius:14px;
+  background:var(--card);
+  box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+
+.contact-input {
+  width:100%;
+  padding:11px 12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  outline:none;
+  background:var(--phone);
+  color:var(--text);
+  font-size:14px;
+  user-select:text;
+}
+
+.contact-input:focus {border-color:var(--accent)}
+
+.add-contact-btn {
+  padding:11px;
+  border:0;
+  border-radius:10px;
+  background:var(--accent);
+  color:white;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.contact-list {
+  flex:1;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.contact-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:11px 14px;
+  border-radius:12px;
+  background:var(--card);
+}
+
+.contact-item-info {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+
+.contact-item-name {
+  color:var(--text);
+  font-size:15px;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+
+.contact-item-num {
+  color:var(--secondary);
+  font-size:13px;
+}
+
+.contact-item-actions {
+  display:flex;
+  gap:8px;
+  flex-shrink:0;
+}
+
+.mini-btn {
+  padding:6px 10px;
+  border:0;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.mini-dial {background:var(--green);color:white}
+.mini-del {background:rgba(255,59,48,.14);color:var(--red)}
+
+.hint-text {
+  margin-top:12px;
+  color:var(--secondary);
+  text-align:center;
+  font-size:12px;
+}
+
+@media(max-height:680px) {
+  .phone-frame {border-radius:30px}
+  .keypad-view {padding-top:4px;padding-bottom:55px}
+  .keypad-grid {gap:9px 16px}
+  .key-btn {width:64px;height:64px}
+  .action-row {margin-top:10px}
+  .call-btn {width:65px;height:65px}
+  .display-area {min-height:70px}
+  .call-screen {padding-top:40px;padding-bottom:30px}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    transition:none!important;
+    animation:none!important;
+  }
+}
+</style>
+</head>
+
+<body data-theme="light">
+
+<div class="phone-frame">
+
+  <div class="top-bar">
+    <span class="status-time" id="clock">9:41</span>
+  </div>
+
+  <main class="keypad-view">
+
+    <div class="display-area">
+      <div class="number-display" id="numberDisplay"></div>
+      <div class="contact-match" id="contactMatch"></div>
+    </div>
+
+    <div class="keypad-grid" id="keypadGrid">
+      <button class="key-btn" data-key="1"><span class="key-digit">1</span><span class="key-letters"></span></button>
+      <button class="key-btn" data-key="2"><span class="key-digit">2</span><span class="key-letters">ABC</span></button>
+      <button class="key-btn" data-key="3"><span class="key-digit">3</span><span class="key-letters">DEF</span></button>
+      <button class="key-btn" data-key="4"><span class="key-digit">4</span><span class="key-letters">GHI</span></button>
+      <button class="key-btn" data-key="5"><span class="key-digit">5</span><span class="key-letters">JKL</span></button>
+      <button class="key-btn" data-key="6"><span class="key-digit">6</span><span class="key-letters">MNO</span></button>
+      <button class="key-btn" data-key="7"><span class="key-digit">7</span><span class="key-letters">PQRS</span></button>
+      <button class="key-btn" data-key="8"><span class="key-digit">8</span><span class="key-letters">TUV</span></button>
+      <button class="key-btn" data-key="9"><span class="key-digit">9</span><span class="key-letters">WXYZ</span></button>
+      <button class="key-btn" data-key="*"><span class="key-digit star">*</span><span class="key-letters"></span></button>
+      <button class="key-btn" data-key="0"><span class="key-digit">0</span><span class="key-letters plus">+</span></button>
+      <button class="key-btn" data-key="#"><span class="key-digit pound">#</span><span class="key-letters"></span></button>
+    </div>
+
+    <div class="action-row">
+      <button class="call-btn" id="callBtn" aria-label="Call">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+        </svg>
+      </button>
+
+      <button class="backspace-btn" id="backspaceBtn" aria-label="Delete">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/>
+        </svg>
+      </button>
+    </div>
+
+  </main>
+
+  <button class="theme-toggle" id="themeToggle" aria-label="Switch theme">
+    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+    </svg>
+    <span id="themeLabel">Dark</span>
+  </button>
+
+  <button class="custom-asterisk-btn" id="openContactsBtn" aria-label="Configure contacts" title="Custom contacts">*</button>
+
+  <section class="call-screen" id="callScreen">
+
+    <div class="caller-info">
+      <div class="caller-name" id="activeCallerName">Unknown</div>
+      <div class="caller-sub" id="activeCallerSub">mobile</div>
+      <div class="call-status" id="callStatus">calling...</div>
+    </div>
+
+    <div class="call-controls">
+
+      <div class="control-item">
+        <button class="control-circle" id="muteBtn" aria-label="Mute">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73zM9 5v.18l5.98 5.99V5c0-1.66-1.34-3-3-3S9 3.34 9 5z"/>
+          </svg>
+        </button>
+        <span class="control-label">mute</span>
+      </div>
+
+      <div class="control-item">
+        <button class="control-circle" id="inCallKeypadBtn" aria-label="Keypad">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 1a2 2 0 100 4 2 2 0 000-4zm6 0a2 2 0 100 4 2 2 0 000-4zm6 0a2 2 0 100 4 2 2 0 000-4zM6 7a2 2 0 100 4 2 2 0 000-4zm6 0a2 2 0 100 4 2 2 0 000-4zm6 0a2 2 0 100 4 2 2 0 000-4zM6 13a2 2 0 100 4 2 2 0 000-4zm6 0a2 2 0 100 4 2 2 0 000-4zm6 0a2 2 0 100 4 2 2 0 000-4zM12 19a2 2 0 100 4 2 2 0 000-4z"/>
+          </svg>
+        </button>
+        <span class="control-label">keypad</span>
+      </div>
+
+      <div class="control-item">
+        <button class="control-circle" id="speakerBtn" aria-label="Speaker">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+        </button>
+        <span class="control-label">speaker</span>
+      </div>
+
+    </div>
+
+    <div class="end-call-wrap">
+      <button class="end-call-btn" id="endCallBtn" aria-label="End call">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)">
+          <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+        </svg>
+      </button>
+    </div>
+
+  </section>
+
+  <section class="modal-overlay" id="contactsModal">
+
+    <div class="modal-header">
+      <span class="modal-title">Custom Caller IDs</span>
+      <button class="modal-close" id="closeContactsBtn">Done</button>
+    </div>
+
+    <div class="contact-form">
+      <input class="contact-input" id="customNameInput" placeholder="Contact name" maxlength="60">
+      <input class="contact-input" id="customNumberInput" placeholder="Phone number" maxlength="30">
+      <button class="add-contact-btn" id="saveContactBtn">Save Contact</button>
+    </div>
+
+    <div class="contact-list" id="contactList"></div>
+
+    <div class="hint-text">
+      Saved locally in your browser. Dial a saved number to display its custom name.
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+/* ==========================================
+   EMBEDDED PWA MANIFEST AND FAVICON
+========================================== */
+
+const APP_ICON = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#34c759"/>
+  <path d="M151 82c-19 0-34 15-34 34v280c0 19 15 34 34 34h210c19 0 34-15 34-34V116c0-19-15-34-34-34H151zm105 314a24 24 0 110 48 24 24 0 010-48zm-94-271h188v235H162V125z" fill="#fff"/>
+  <path d="M202 178c-9-9-24-9-33 0l-14 14c-8 8-9 20-4 30 28 58 74 104 132 132 10 5 22 4 30-4l14-14c9-9 9-24 0-33l-29-29c-8-8-20-9-29-3l-17 11a150 150 0 01-31-31l11-17c6-9 5-21-3-29l-27-27z" fill="#34c759"/>
+</svg>`;
+
+const iconURL = "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(APP_ICON);
+
+document.getElementById("favicon").href = iconURL;
+
+const manifest = {
+  id: "./",
+  name: "Phone Keypad",
+  short_name: "Phone",
+  description: "A clean interactive phone keypad and calling simulator.",
+  start_url: "./",
+  scope: "./",
+  display: "standalone",
+  orientation: "portrait",
+  background_color: "#ffffff",
+  theme_color: "#ffffff",
+  icons: [{
+    src: iconURL,
+    sizes: "any",
+    type: "image/svg+xml",
+    purpose: "any maskable"
+  }]
+};
+
+document.getElementById("manifest").href =
+  URL.createObjectURL(
+    new Blob([JSON.stringify(manifest)], {
+      type: "application/manifest+json"
+    })
+  );
+
+/* ==========================================
+   AUDIO ENGINE
+========================================== */
+
+let audioCtx = null;
+let activeDtmf = null;
+let ringTimeout = null;
+let ringInterval = null;
+let connectTimer = null;
+let durationInterval = null;
+let disconnectTimer = null;
+
+let isSpeaker = false;
+let isMuted = false;
+
+const DTMF = {
+  "1":[697,1209],"2":[697,1336],"3":[697,1477],
+  "4":[770,1209],"5":[770,1336],"6":[770,1477],
+  "7":[852,1209],"8":[852,1336],"9":[852,1477],
+  "*":[941,1209],"0":[941,1336],"#":[941,1477]
+};
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return false;
+    audioCtx = new Audio();
+  }
+
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+
+  return true;
+}
+
+function makeTone(frequencies, duration, volume = .1, type = "sine") {
+  if (!ensureAudio()) return;
+
+  const now = audioCtx.currentTime;
+  const gain = audioCtx.createGain();
+
+  const oscillators = frequencies.map(frequency => {
+    const oscillator = audioCtx.createOscillator();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, now);
+    oscillator.connect(gain);
+    oscillator.start(now);
+    oscillator.stop(now + duration + .03);
+    return oscillator;
+  });
+
+  const peak = isSpeaker ? volume * 1.5 : volume;
+
+  gain.gain.setValueAtTime(.0001, now);
+  gain.gain.exponentialRampToValueAtTime(
+    peak,
+    now + Math.min(.035, duration / 4)
+  );
+  gain.gain.setValueAtTime(
+    peak,
+    now + Math.max(.04, duration - .055)
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    .0001,
+    now + duration
+  );
+
+  gain.connect(audioCtx.destination);
+
+  setTimeout(() => {
+    try {
+      gain.disconnect();
+      oscillators.forEach(o => o.disconnect());
+    } catch (_) {}
+  }, (duration + .15) * 1000);
+}
+
+function startDtmf(key) {
+  stopDtmf();
+
+  const frequencies = DTMF[key];
+  if (!frequencies || !ensureAudio()) return;
+
+  const now = audioCtx.currentTime;
+  const gain = audioCtx.createGain();
+
+  const oscillators = frequencies.map(frequency => {
+    const oscillator = audioCtx.createOscillator();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, now);
+    oscillator.connect(gain);
+    oscillator.start(now);
+    return oscillator;
+  });
+
+  gain.gain.setValueAtTime(.0001, now);
+  gain.gain.exponentialRampToValueAtTime(.12, now + .015);
+  gain.connect(audioCtx.destination);
+
+  activeDtmf = {gain,oscillators};
+}
+
+function stopDtmf() {
+  if (!activeDtmf || !audioCtx) return;
+
+  const current = activeDtmf;
+  activeDtmf = null;
+
+  const now = audioCtx.currentTime;
+
+  try {
+    current.gain.gain.cancelScheduledValues(now);
+    current.gain.gain.setValueAtTime(
+      Math.max(.0001,current.gain.gain.value),
+      now
+    );
+    current.gain.gain.exponentialRampToValueAtTime(
+      .0001,now + .035
+    );
+
+    current.oscillators.forEach(oscillator => {
+      oscillator.stop(now + .04);
+    });
+
+    setTimeout(() => {
+      try {
+        current.gain.disconnect();
+        current.oscillators.forEach(o => o.disconnect());
+      } catch (_) {}
+    },100);
+  } catch (_) {}
+}
+
+function playDtmf(key,duration=140) {
+  startDtmf(key);
+  setTimeout(stopDtmf,duration);
+}
+
+/* North American ringback: 440 + 480 Hz */
+
+function playRing() {
+  makeTone([440,480],2,.085);
+}
+
+/* A short two-note connection confirmation */
+
+function playConnect() {
+  if (!ensureAudio()) return;
+
+  const now = audioCtx.currentTime;
+  const gain = audioCtx.createGain();
+  const oscillator = audioCtx.createOscillator();
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(523.25,now);
+  oscillator.frequency.setValueAtTime(659.25,now + .12);
+  oscillator.frequency.setValueAtTime(783.99,now + .24);
+
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(.095,now + .025);
+  gain.gain.setValueAtTime(.095,now + .25);
+  gain.gain.exponentialRampToValueAtTime(.0001,now + .48);
+
+  oscillator.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  oscillator.start(now);
+  oscillator.stop(now + .5);
+}
+
+/* Classic descending disconnect signal */
+
+function playDisconnect() {
+  if (!ensureAudio()) return;
+
+  [480,440,400].forEach((frequency,index) => {
+    setTimeout(() => {
+      makeTone([frequency],.13,.085);
+    },index * 140);
+  });
+}
+
+function stopCallAudio() {
+  clearTimeout(ringTimeout);
+  clearInterval(ringInterval);
+  clearTimeout(connectTimer);
+  clearInterval(durationInterval);
+
+  ringTimeout = null;
+  ringInterval = null;
+  connectTimer = null;
+  durationInterval = null;
+}
+
+/* ==========================================
+   STORAGE AND CONTACTS
+========================================== */
+
+const STORAGE_KEY = "phone_custom_contacts_v2";
+const THEME_KEY = "phone_theme_v2";
+
+let rawNumber = "";
+let contacts = [];
+
+function loadContacts() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (Array.isArray(parsed)) {
+        return parsed.filter(c =>
+          c &&
+          typeof c.name === "string" &&
+          typeof c.number === "string"
+        );
+      }
+    }
+  } catch (_) {}
+
+  return [
+    {name:"Mom",number:"555-0101"},
+    {name:"Pizza Palace",number:"555-0199"},
+    {name:"Emergency Dispatch",number:"911"}
+  ];
+}
+
+contacts = loadContacts();
+
+function saveContacts() {
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(contacts));
+  } catch (_) {}
+}
+
+function normalize(value) {
+  return String(value || "").replace(/[^0-9*#+]/g,"");
+}
+
+function formatNumber(value) {
+  if (!value) return "";
+
+  if (/[#*]/.test(value) || value.startsWith("+")) {
+    return value;
+  }
+
+  const digits = value.replace(/\D/g,"");
+
+  if (digits.length <= 3) return digits;
+
+  if (digits.length <= 7) {
+    return `${digits.slice(0,3)}-${digits.slice(3)}`;
+  }
+
+  if (digits.length <= 10) {
+    return `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`;
+  }
+
+  if (digits.length === 11 && digits.startsWith("1")) {
+    return `+1 (${digits.slice(1,4)}) ${digits.slice(4,7)}-${digits.slice(7)}`;
+  }
+
+  return digits;
+}
+
+function findContact(number) {
+  const normalized = normalize(number);
+  return contacts.find(c => normalize(c.number) === normalized) || null;
+}
+
+/* ==========================================
+   ELEMENTS AND DISPLAY
+========================================== */
+
+const $ = id => document.getElementById(id);
+
+const numberDisplay = $("numberDisplay");
+const contactMatch = $("contactMatch");
+const backspaceBtn = $("backspaceBtn");
+const callScreen = $("callScreen");
+const callStatus = $("callStatus");
+const contactsModal = $("contactsModal");
+
+function updateDisplay() {
+  const formatted = formatNumber(rawNumber);
+
+  numberDisplay.textContent = formatted;
+
+  numberDisplay.style.fontSize =
+    formatted.length > 16 ? "24px" :
+    formatted.length > 13 ? "29px" : "36px";
+
+  backspaceBtn.classList.toggle("visible",!!rawNumber);
+
+  const match = findContact(rawNumber);
+  contactMatch.textContent = match ? match.name : "";
+}
+
+function appendDigit(character) {
+  if (rawNumber.length >= 30) return;
+
+  rawNumber += character;
+  updateDisplay();
+}
+
+/* ==========================================
+   KEYPAD POINTER CONTROLS
+========================================== */
+
+let zeroTimer = null;
+let zeroBecamePlus = false;
+
+document.querySelectorAll(".key-btn").forEach(button => {
+  const key = button.dataset.key;
+  let pointerActive = false;
+
+  button.addEventListener("pointerdown",event => {
+    event.preventDefault();
+
+    pointerActive = true;
+    button.classList.add("pressed");
+
+    try {button.setPointerCapture(event.pointerId)} catch (_) {}
+
+    startDtmf(key);
+
+    if (key === "0") {
+      zeroBecamePlus = false;
+
+      zeroTimer = setTimeout(() => {
+        zeroBecamePlus = true;
+        appendDigit("+");
+      },550);
+    }
+  });
+
+  const finish = event => {
+    if (!pointerActive) return;
+
+    pointerActive = false;
+    button.classList.remove("pressed");
+    stopDtmf();
+
+    if (zeroTimer) {
+      clearTimeout(zeroTimer);
+      zeroTimer = null;
+    }
+
+    if (key === "0") {
+      if (!zeroBecamePlus) appendDigit("0");
+      zeroBecamePlus = false;
+    } else {
+      appendDigit(key);
+    }
+  };
+
+  button.addEventListener("pointerup",finish);
+
+  button.addEventListener("pointercancel",() => {
+    pointerActive = false;
+    button.classList.remove("pressed");
+    stopDtmf();
+
+    clearTimeout(zeroTimer);
+    zeroTimer = null;
+    zeroBecamePlus = false;
+  });
+
+  button.addEventListener("lostpointercapture",() => {
+    if (!pointerActive) return;
+    pointerActive = false;
+    button.classList.remove("pressed");
+    stopDtmf();
+    clearTimeout(zeroTimer);
+  });
+});
+
+/* ==========================================
+   BACKSPACE
+========================================== */
+
+let backspaceTimer = null;
+let backspaceCleared = false;
+
+backspaceBtn.addEventListener("pointerdown",event => {
+  event.preventDefault();
+
+  backspaceCleared = false;
+
+  backspaceTimer = setTimeout(() => {
+    rawNumber = "";
+    backspaceCleared = true;
+    updateDisplay();
+  },500);
+});
+
+function releaseBackspace() {
+  clearTimeout(backspaceTimer);
+
+  if (!backspaceCleared && rawNumber) {
+    rawNumber = rawNumber.slice(0,-1);
+    updateDisplay();
+  }
+}
+
+backspaceBtn.addEventListener("pointerup",releaseBackspace);
+backspaceBtn.addEventListener("pointercancel",() => {
+  clearTimeout(backspaceTimer);
+});
+backspaceBtn.addEventListener("pointerleave",() => {
+  clearTimeout(backspaceTimer);
+});
+
+/* ==========================================
+   PHYSICAL KEYBOARD
+========================================== */
+
+document.addEventListener("keydown",event => {
+  if (contactsModal.classList.contains("open")) {
+    if (event.key === "Escape") {
+      closeContacts();
+    }
+    return;
+  }
+
+  if (callScreen.classList.contains("active")) return;
+
+  if (/^[0-9*#+]$/.test(event.key)) {
+    event.preventDefault();
+
+    if (event.key !== "+") {
+      playDtmf(event.key,120);
+    }
+
+    appendDigit(event.key);
+  }
+
+  if (event.key === "Backspace") {
+    event.preventDefault();
+    rawNumber = rawNumber.slice(0,-1);
+    updateDisplay();
+  }
+
+  if (event.key === "Enter" && rawNumber) {
+    event.preventDefault();
+    startCall();
+  }
+});
+
+/* ==========================================
+   SIMULATED CALLS
+========================================== */
+
+function startCall() {
+  if (callScreen.classList.contains("active")) return;
+
+  if (!rawNumber) {
+    if (contacts.length) {
+      rawNumber = normalize(contacts[0].number);
+      updateDisplay();
+    }
+    return;
+  }
+
+  stopCallAudio();
+
+  const formatted = formatNumber(rawNumber);
+  const contact = findContact(rawNumber);
+
+  $("activeCallerName").textContent =
+    contact ? contact.name : formatted;
+
+  $("activeCallerSub").textContent =
+    contact ? formatted : "mobile";
+
+  callStatus.textContent = "calling...";
+
+  $("muteBtn").classList.remove("active");
+  $("speakerBtn").classList.remove("active");
+
+  isSpeaker = false;
+  isMuted = false;
+
+  callScreen.classList.add("active");
+
+  ringTimeout = setTimeout(() => {
+    callStatus.textContent = "ringing...";
+    playRing();
+
+    ringInterval = setInterval(playRing,6000);
+  },550);
+
+  connectTimer = setTimeout(() => {
+    clearInterval(ringInterval);
+    ringInterval = null;
+
+    playConnect();
+
+    let seconds = 0;
+    callStatus.textContent = "00:00";
+
+    durationInterval = setInterval(() => {
+      seconds++;
+
+      const minutes = String(Math.floor(seconds / 60)).padStart(2,"0");
+      const remainder = String(seconds % 60).padStart(2,"0");
+
+      callStatus.textContent = `${minutes}:${remainder}`;
+    },1000);
+
+  },6800);
+}
+
+function endCall() {
+  if (!callScreen.classList.contains("active")) return;
+
+  stopCallAudio();
+  playDisconnect();
+
+  callStatus.textContent = "call ended";
+
+  clearTimeout(disconnectTimer);
+
+  disconnectTimer = setTimeout(() => {
+    callScreen.classList.remove("active");
+  },700);
+}
+
+$("callBtn").addEventListener("click",startCall);
+$("endCallBtn").addEventListener("click",endCall);
+
+$("muteBtn").addEventListener("click",() => {
+  isMuted = !isMuted;
+  $("muteBtn").classList.toggle("active",isMuted);
+});
+
+$("speakerBtn").addEventListener("click",() => {
+  isSpeaker = !isSpeaker;
+  $("speakerBtn").classList.toggle("active",isSpeaker);
+});
+
+$("inCallKeypadBtn").addEventListener("click",() => {
+  playDtmf("5",110);
+});
+
+/* ==========================================
+   THEME
+========================================== */
+
+function applyTheme(theme) {
+  document.body.dataset.theme = theme;
+
+  const dark = theme === "dark";
+
+  $("themeLabel").textContent = dark ? "Light" : "Dark";
+
+  $("themeIcon").innerHTML = dark
+    ? `<path d="M20.5 14.5A8.5 8.5 0 019.5 3.5 8.5 8.5 0 1020.5 14.5Z"/>`
+    : `<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>`;
+
+  $("themeColor").content = dark ? "#000000" : "#ffffff";
+
+  try {
+    localStorage.setItem(THEME_KEY,theme);
+  } catch (_) {}
+}
+
+let initialTheme = "light";
+
+try {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === "dark" || saved === "light") {
+    initialTheme = saved;
+  }
+} catch (_) {}
+
+applyTheme(initialTheme);
+
+$("themeToggle").addEventListener("click",() => {
+  applyTheme(
+    document.body.dataset.theme === "dark" ? "light" : "dark"
+  );
+});
+
+/* ==========================================
+   CUSTOM CONTACTS
+========================================== */
+
+const customNameInput = $("customNameInput");
+const customNumberInput = $("customNumberInput");
+const contactList = $("contactList");
+
+function renderContacts() {
+  contactList.replaceChildren();
+
+  if (!contacts.length) {
+    const empty = document.createElement("div");
+    empty.className = "hint-text";
+    empty.textContent = "No contacts saved yet.";
+    contactList.appendChild(empty);
+    return;
+  }
+
+  contacts.forEach((contact,index) => {
+    const item = document.createElement("div");
+    item.className = "contact-item";
+
+    const info = document.createElement("div");
+    info.className = "contact-item-info";
+
+    const name = document.createElement("span");
+    name.className = "contact-item-name";
+    name.textContent = contact.name;
+
+    const number = document.createElement("span");
+    number.className = "contact-item-num";
+    number.textContent = contact.number;
+
+    info.append(name,number);
+
+    const actions = document.createElement("div");
+    actions.className = "contact-item-actions";
+
+    const dial = document.createElement("button");
+    dial.className = "mini-btn mini-dial";
+    dial.textContent = "Dial";
+
+    dial.addEventListener("click",() => {
+      rawNumber = normalize(contact.number);
+      updateDisplay();
+      closeContacts();
+    });
+
+    const remove = document.createElement("button");
+    remove.className = "mini-btn mini-del";
+    remove.textContent = "Delete";
+
+    remove.addEventListener("click",() => {
+      contacts.splice(index,1);
+      saveContacts();
+      renderContacts();
+      updateDisplay();
+    });
+
+    actions.append(dial,remove);
+    item.append(info,actions);
+    contactList.appendChild(item);
+  });
+}
+
+function openContacts() {
+  renderContacts();
+  contactsModal.classList.add("open");
+}
+
+function closeContacts() {
+  contactsModal.classList.remove("open");
+}
+
+$("openContactsBtn").addEventListener("click",openContacts);
+$("closeContactsBtn").addEventListener("click",closeContacts);
+
+$("saveContactBtn").addEventListener("click",() => {
+  const name = customNameInput.value.trim();
+  const number = customNumberInput.value.trim();
+
+  if (!name || !normalize(number)) return;
+
+  const normalized = normalize(number);
+
+  const existing = contacts.find(c =>
+    normalize(c.number) === normalized
+  );
+
+  if (existing) {
+    existing.name = name;
+    existing.number = number;
+  } else {
+    contacts.unshift({name,number});
+  }
+
+  saveContacts();
+
+  customNameInput.value = "";
+  customNumberInput.value = "";
+
+  renderContacts();
+  updateDisplay();
+});
+
+customNumberInput.addEventListener("keydown",event => {
+  if (event.key === "Enter") {
+    $("saveContactBtn").click();
+  }
+});
+
+customNameInput.addEventListener("keydown",event => {
+  if (event.key === "Enter") {
+    customNumberInput.focus();
+  }
+});
+
+/* ==========================================
+   LIVE CLOCK
+========================================== */
+
+function updateClock() {
+  const now = new Date();
+
+  let hours = now.getHours() % 12;
+  if (!hours) hours = 12;
+
+  const minutes = String(now.getMinutes()).padStart(2,"0");
+
+  $("clock").textContent = `${hours}:${minutes}`;
+}
+
+updateClock();
+setInterval(updateClock,15000);
+
+updateDisplay();
+
+</script>
+</body>
+</html>
